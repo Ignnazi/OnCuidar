@@ -1,0 +1,50 @@
+name: iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: IPA
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.8
+          channel: stable
+          cache: true
+
+      - name: Verificar API_URL
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "Falta la variable API_URL en Settings > Secrets and variables > Actions > Variables"
+            exit 1
+          fi
+
+      - run: flutter pub get
+
+      - name: Compilar
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: flutter build ios --release --no-codesign --dart-define=API_URL="$API_URL"
+
+      - name: Empaquetar
+        run: |
+          cd build/ios/iphoneos
+          mkdir Payload
+          cp -R Runner.app Payload/
+          zip -qry OnCuidar-sin-firma.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: OnCuidar-ipa-${{ github.sha }}
+          path: build/ios/iphoneos/OnCuidar-sin-firma.ipa
+          retention-days: 30
