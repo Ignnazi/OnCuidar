@@ -31,7 +31,7 @@ void main() {
     await escribir(tester, campo('Nombre del paciente'), 'Tomás Pérez');
     await escribir(tester, campo('RUT del paciente'), '11.111.111-1');
     await escribir(tester, campo('Fecha de nacimiento'), '10/03/2018');
-    await escribir(tester, campo('Diagnóstico'), 'Leucemia');
+    await elegir(tester, 'Diagnóstico', 'Leucemia linfoblástica aguda');
     await elegir(tester, 'Fase de tratamiento', 'Tratamiento');
     await escribir(tester, campo('Centro de salud'), 'Hospital Sótero del Río');
     await escribir(tester, campo('Dirección del centro'), 'Concha y Toro 3459');
@@ -61,5 +61,7 @@ void main() {
     final guardado = jsonEncode(registros.single);
     expect(guardado, isNot(contains('38.6')));
     expect(jsonEncode(pacientes.single), isNot(contains('Tomás')));
+    expect(pacientes.single['diagnostico'], 'leucemia_linfoblastica_aguda');
+    expect(pacientes.single['faseTratamiento'], 'tratamiento');
   });
 }

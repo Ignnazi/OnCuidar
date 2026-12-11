@@ -1,17 +1,14 @@
+import 'package:oncuidar/caracteristicas/pacientes/dominio/listas_paciente.dart';
+import 'package:oncuidar/caracteristicas/perfil/dominio/parentesco.dart';
 import 'package:oncuidar/nucleo/utilidades/rut.dart';
 import 'package:oncuidar/nucleo/utilidades/validacion_correo.dart';
 
-const relacionesCuidador = ['Madre', 'Padre', 'Tutor', 'Otro'];
+final relacionesCuidador = [for (final p in Parentesco.values) p.etiqueta];
 
 /// Fases de tratamiento que ofrece el alta.
-const fasesTratamiento = [
-  'Diagnóstico',
-  'Tratamiento',
-  'Remisión',
-  'Cuidados paliativos',
-  'No aplica',
-  'Otro',
-];
+final fasesTratamiento = [for (final f in FaseTratamiento.values) f.etiqueta];
+
+final diagnosticosPaciente = [for (final d in Diagnostico.values) d.etiqueta];
 
 String? validarObligatorio(String? v, String mensaje) =>
     v == null || v.trim().isEmpty ? mensaje : null;

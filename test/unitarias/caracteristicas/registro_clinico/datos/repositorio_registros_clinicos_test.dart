@@ -63,14 +63,13 @@ void main() {
     return lista.single.nivelAlerta;
   }
 
-  test('el nivel de alerta se envía cifrado y no en claro', () async {
+  test('el nivel de alerta va en claro como valor enum', () async {
     await repo.guardarRegistroClinico('p1', registro);
     final cuerpo = api.enviado!;
-    expect(cuerpo['nivelAlerta'], isNull);
-    final cifrado = (cuerpo['cifrados'] as Map)['nivel_alerta_cifrado'];
-    expect(cifrado, isA<String>());
-    expect(cifrado, isNot(contains('critico')));
-    expect(await bd.cifrado.descifrar('u1', cifrado as String), 'critico');
+    expect(cuerpo['nivelAlerta'], 'critico');
+    final cifrados = cuerpo['cifrados'] as Map;
+    expect(cifrados.containsKey('nivel_alerta_cifrado'), isTrue);
+    expect(cifrados['nivel_alerta_cifrado'], isNull);
   });
 
   test('la fecha sigue en claro para filtrar por rango', () async {

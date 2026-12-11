@@ -48,14 +48,15 @@ void main() {
     );
   });
 
-  test('no acepta el nivel de alerta en claro', () {
-    expect(
-      () => cola.encolar(
-        'u1',
-        escrituraDe(datos: {'paciente_id': 'p1', 'nivelAlerta': 'critico'}),
+  test('acepta el nivel de alerta en claro, que es un valor enum', () async {
+    await cola.encolar(
+      'u1',
+      escrituraDe(
+        id: 'e1',
+        datos: {'paciente_id': 'p1', 'nivelAlerta': 'critico'},
       ),
-      throwsArgumentError,
     );
+    expect(ids(await cola.pendientes('u1')), ['e1']);
   });
 
   test('quitar saca solo la escritura indicada', () async {

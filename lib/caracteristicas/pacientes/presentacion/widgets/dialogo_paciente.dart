@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:oncuidar/caracteristicas/autenticacion/presentacion/widgets/campos_registro.dart';
 import 'package:oncuidar/caracteristicas/pacientes/datos/repositorio_pacientes.dart';
 import 'package:oncuidar/caracteristicas/pacientes/dominio/fecha_nacimiento.dart';
+import 'package:oncuidar/caracteristicas/pacientes/dominio/listas_paciente.dart';
 import 'package:oncuidar/caracteristicas/pacientes/dominio/paciente.dart';
 import 'package:oncuidar/caracteristicas/pacientes/presentacion/widgets/boton_fecha_nacimiento.dart';
 import 'package:oncuidar/compartido/widgets/aviso_app.dart';
@@ -46,8 +48,10 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
   late final TextEditingController _nombreController;
   late final TextEditingController _rutController;
   late final TextEditingController _nacimientoController;
-  late final TextEditingController _diagnosticoController;
-  late final TextEditingController _faseController;
+  Diagnostico? _diagnostico;
+  FaseTratamiento? _fase;
+  late final TextEditingController _otroDiagnosticoController;
+  late final TextEditingController _otraFaseController;
   late final TextEditingController _centroNombreController;
   late final TextEditingController _centroDireccionController;
   late final TextEditingController _centroTelefonoController;
@@ -68,11 +72,21 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
     _nacimientoController = TextEditingController(
       text: nacimiento == null ? '' : formatearFechaNacimiento(nacimiento),
     );
-    _diagnosticoController = TextEditingController(
-      text: paciente?.diagnostico ?? '',
+    final diagnostico = paciente?.diagnostico?.trim() ?? '';
+    _diagnostico = diagnostico.isEmpty
+        ? null
+        : opcionPorEtiqueta(Diagnostico.values, diagnostico) ??
+              Diagnostico.otro;
+    _otroDiagnosticoController = TextEditingController(
+      text: _diagnostico == Diagnostico.otro ? diagnostico : '',
     );
-    _faseController = TextEditingController(
-      text: paciente?.tratamientoFase ?? '',
+    final fase = paciente?.tratamientoFase?.trim() ?? '';
+    _fase = fase.isEmpty
+        ? null
+        : opcionPorEtiqueta(FaseTratamiento.values, fase) ??
+              FaseTratamiento.otro;
+    _otraFaseController = TextEditingController(
+      text: _fase == FaseTratamiento.otro ? fase : '',
     );
     _centroNombreController = TextEditingController(
       text: paciente?.centroSaludNombre ?? '',
@@ -97,8 +111,8 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
     _nombreController.dispose();
     _rutController.dispose();
     _nacimientoController.dispose();
-    _diagnosticoController.dispose();
-    _faseController.dispose();
+    _otroDiagnosticoController.dispose();
+    _otraFaseController.dispose();
     _centroNombreController.dispose();
     _centroDireccionController.dispose();
     _centroTelefonoController.dispose();
@@ -118,6 +132,11 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
     }
   }
 
+  String _textoOpcion(OpcionLista? opcion, TextEditingController otro) {
+    if (opcion == null) return '';
+    return opcion.esOtro ? otro.text.trim() : opcion.etiqueta;
+  }
+
   Future<void> _guardar() async {
     if (!_formKey.currentState!.validate()) return;
     final aviso = AvisoApp.capturar(context);
@@ -128,8 +147,8 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
       'rut': _rutController.text.trim(),
       'fechaNacimiento': fechaNacimientoGuardada(nacimiento),
       'edad': edadEnAnios(nacimiento, DateTime.now()),
-      'diagnostico': _diagnosticoController.text.trim(),
-      'tratamientoFase': _faseController.text.trim(),
+      'diagnostico': _textoOpcion(_diagnostico, _otroDiagnosticoController),
+      'tratamientoFase': _textoOpcion(_fase, _otraFaseController),
       'centroSaludNombre': _centroNombreController.text.trim(),
       'centroSaludDireccion': _centroDireccionController.text.trim(),
       'centroSaludTelefono': _centroTelefonoController.text.trim(),
@@ -243,25 +262,53 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
               validador: validarFechaNacimiento,
             ),
             const SizedBox(height: 12),
-            CampoFormulario(
-              controlador: _diagnosticoController,
-              textoAyuda: 'Diagnóstico *',
+            DesplegableEtiquetado(
+              etiqueta: 'Diagnóstico *',
+              valor: _diagnostico?.etiqueta,
+              opciones: [for (final d in Diagnostico.values) d.etiqueta],
               icono: Icons.medical_information_outlined,
-              accionTeclado: TextInputAction.next,
-              validador: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Ingresa el diagnóstico'
-                  : null,
+              alCambiar: (valor) => setState(
+                () => _diagnostico = Diagnostico.values.firstWhere(
+                  (d) => d.etiqueta == valor,
+                ),
+              ),
+              mensajeValidacion: 'Selecciona el diagnóstico',
+              buscable: true,
             ),
-            const SizedBox(height: 12),
-            CampoFormulario(
-              controlador: _faseController,
-              textoAyuda: 'Fase de tratamiento *',
+            if (_diagnostico == Diagnostico.otro) ...[
+              CampoFormulario(
+                controlador: _otroDiagnosticoController,
+                textoAyuda: 'Escribe el diagnóstico *',
+                icono: Icons.edit_note_outlined,
+                accionTeclado: TextInputAction.next,
+                validador: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Escribe el diagnóstico'
+                    : null,
+              ),
+              const SizedBox(height: 16),
+            ],
+            DesplegableEtiquetado(
+              etiqueta: 'Fase de tratamiento *',
+              valor: _fase?.etiqueta,
+              opciones: [for (final f in FaseTratamiento.values) f.etiqueta],
               icono: Icons.medication_outlined,
-              accionTeclado: TextInputAction.next,
-              validador: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Ingresa la fase de tratamiento'
-                  : null,
+              alCambiar: (valor) => setState(
+                () => _fase = FaseTratamiento.values.firstWhere(
+                  (f) => f.etiqueta == valor,
+                ),
+              ),
+              mensajeValidacion: 'Selecciona la fase de tratamiento',
             ),
+            if (_fase == FaseTratamiento.otro)
+              CampoFormulario(
+                controlador: _otraFaseController,
+                textoAyuda: 'Escribe la fase de tratamiento *',
+                icono: Icons.edit_note_outlined,
+                accionTeclado: TextInputAction.next,
+                validador: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Escribe la fase de tratamiento'
+                    : null,
+              ),
             const SizedBox(height: 20),
             const TituloSeccion(
               Icons.local_hospital_outlined,

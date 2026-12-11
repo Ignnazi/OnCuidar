@@ -29,8 +29,7 @@ class RepositorioRegistrosClinicos {
       'fecha': registro.fecha.toUtc().toIso8601String(),
       'creadoEn': registro.creadoEn.toUtc().toIso8601String(),
       'tipoRegistro': registro.tipoRegistro,
-      // null borra el valor en claro que dejaron versiones anteriores
-      'nivelAlerta': null,
+      'nivelAlerta': registro.nivelAlerta.name,
       'versionEncriptacion': 3,
     };
     bd.ponerCifrado(
@@ -74,11 +73,7 @@ class RepositorioRegistrosClinicos {
       plano: registro.mensajeAlerta,
       cifrado: 'mensaje_alerta_cifrado',
     );
-    await bd.reemplazarPorCifrado(
-      datos,
-      plano: registro.nivelAlerta.name,
-      cifrado: 'nivel_alerta_cifrado',
-    );
+    bd.ponerCifrado(datos, 'nivel_alerta_cifrado', null);
     await bd.escribir(
       RutasApi.registro(idPaciente, registro.id),
       datos,
@@ -225,10 +220,9 @@ class RepositorioRegistrosClinicos {
       'contenido_registro_cifrado',
     );
 
-    // los registros antiguos traen el nivel en claro
     final nivelRaw =
-        await bd.descifrarCampo(datos, 'nivel_alerta_cifrado') ??
-        datos['nivelAlerta'] as String?;
+        datos['nivelAlerta'] as String? ??
+        await bd.descifrarCampo(datos, 'nivel_alerta_cifrado');
     final nivel = NivelAlerta.values.firstWhere(
       (v) => v.name == nivelRaw,
       orElse: () => NivelAlerta.normal,

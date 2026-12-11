@@ -17,7 +17,7 @@ class FormularioRegistro {
   final nombrePaciente = TextEditingController();
   final rut = TextEditingController();
   final fechaNacimiento = TextEditingController();
-  final diagnostico = TextEditingController();
+  final diagnosticoOtro = TextEditingController();
   final contactoEmergenciaNombre = TextEditingController();
 
   final centroNombre = TextEditingController();
@@ -29,6 +29,7 @@ class FormularioRegistro {
   final faseOtro = TextEditingController();
 
   String? relacion;
+  String? diagnostico;
   String? faseTratamiento;
 
   late final List<TextEditingController> _todos = [
@@ -42,7 +43,7 @@ class FormularioRegistro {
     nombrePaciente,
     rut,
     fechaNacimiento,
-    diagnostico,
+    diagnosticoOtro,
     contactoEmergenciaNombre,
     centroNombre,
     centroDireccion,
@@ -73,7 +74,9 @@ class FormularioRegistro {
         rut: rut.text.trim(),
         fechaNacimiento: leerFechaNacimiento(fechaNacimiento.text),
         edad: _edadDe(fechaNacimiento.text),
-        diagnostico: diagnostico.text.trim(),
+        diagnostico: diagnostico == 'Otro'
+            ? diagnosticoOtro.text.trim()
+            : diagnostico,
         tratamientoFase: faseTratamiento == 'Otro'
             ? faseOtro.text.trim()
             : faseTratamiento,

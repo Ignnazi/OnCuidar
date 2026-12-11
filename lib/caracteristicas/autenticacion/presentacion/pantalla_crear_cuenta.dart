@@ -85,12 +85,13 @@ class _RegistroState extends ConsumerState<Registro> {
         icono: Icons.family_restroom_outlined,
         alCambiar: (v) => setState(() => f.relacion = v),
         mensajeValidacion: 'Selecciona una relación',
+        buscable: true,
       ),
       if (f.relacion == 'Otro')
         CampoEtiquetado(
           etiqueta: 'Especifica la relación',
           controlador: f.relacionOtro,
-          textoAyuda: 'Ej: Madrastra, Abuelo(a), Hermano(a)',
+          textoAyuda: 'Ej: Vecina, Madrina',
           icono: Icons.edit_outlined,
           accionTeclado: TextInputAction.next,
           validador: (v) => validarObligatorio(v, 'Especifica la relación'),
@@ -184,14 +185,24 @@ class _RegistroState extends ConsumerState<Registro> {
         iconoSufijo: BotonFechaNacimiento(controlador: f.fechaNacimiento),
         validador: validarFechaNacimiento,
       ),
-      CampoEtiquetado(
+      DesplegableEtiquetado(
         etiqueta: 'Diagnóstico',
-        controlador: f.diagnostico,
-        textoAyuda: 'Tipo de cáncer / diagnóstico',
+        valor: f.diagnostico,
+        opciones: diagnosticosPaciente,
         icono: Icons.medical_information_outlined,
-        accionTeclado: TextInputAction.next,
-        validador: (v) => validarObligatorio(v, 'Ingresa el diagnóstico'),
+        alCambiar: (v) => setState(() => f.diagnostico = v),
+        mensajeValidacion: 'Selecciona el diagnóstico',
+        buscable: true,
       ),
+      if (f.diagnostico == 'Otro')
+        CampoEtiquetado(
+          etiqueta: 'Especifica el diagnóstico',
+          controlador: f.diagnosticoOtro,
+          textoAyuda: 'Tipo de cáncer',
+          icono: Icons.medical_information_outlined,
+          accionTeclado: TextInputAction.next,
+          validador: (v) => validarObligatorio(v, 'Especifica el diagnóstico'),
+        ),
       DesplegableEtiquetado(
         etiqueta: 'Fase de tratamiento',
         valor: f.faseTratamiento,
