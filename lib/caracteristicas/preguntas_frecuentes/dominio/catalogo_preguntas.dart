@@ -37,7 +37,7 @@ const List<PreguntaBase> preguntasFrecuentes = [
     categoria: 'Fiebre y urgencias',
     pregunta: '¿Cuándo acudir al servicio de urgencia?',
     respuesta:
-        'Hay que acudir a urgencia cuando el niño tenga fiebre, sangrado nasal, petequias, cuando vomite o cuando no quiera comer absolutamente nada.',
+        'Hay que acudir a urgencia cuando el niño tenga fiebre, sangrado nasal, petequias, cuando vomite excesivamente o cuando no quiera comer absolutamente nada.\nAnte cualquier duda, llama a su médico tratante y, si los síntomas persisten, acude a urgencia.',
     fuente: 'Equipo de enfermería del proyecto OnCuidar',
     claves: [
       'urgencia',
@@ -55,7 +55,7 @@ const List<PreguntaBase> preguntasFrecuentes = [
     pregunta:
         '¿Cuándo me debo preocupar por los efectos secundarios de la quimioterapia?',
     respuesta:
-        'La fiebre es una de las urgencias oncológicas más frecuentes y potencialmente graves en un niño en tratamiento por cáncer. Las temperaturas extremas, muy bajas o muy altas, pueden indicar una infección grave. Consulta si hay:\n• 38 °C que no baja luego de una hora, sin uso de medicamentos ni medidas físicas (paños tibios).\n• Temperatura mayor a 38,5 °C en una toma.\n• Temperatura menor a 35,5 °C mantenida, que no cede con abrigo, en niños menores de 2 años.\n• Calofríos, aunque la temperatura no llegue a 38 °C: se considera fiebre de consulta.\nTambién si aparece:\n• Sangrado o moretones sin motivo.\n• Sarpullido (erupción en la piel).\n• Reacción alérgica, como hinchazón de la boca o la garganta, picazón intensa o dificultad para tragar.\n• Escalofríos intensos.\n• Dolor o sensibilidad donde se inyectó la quimioterapia o donde está el catéter.\n• Dolor no habitual, incluidos dolores de cabeza intensos.\n• Falta de aire o dificultad para respirar: llama primero al 131 (SAMU).\n• Diarrea o vómitos persistentes.\n• Sangre en las heces o en la orina.',
+        'La fiebre es una de las urgencias oncológicas más frecuentes y potencialmente graves en un niño en tratamiento por cáncer. Las temperaturas extremas, muy bajas o muy altas, pueden indicar una infección grave. Consulta si hay:\n• Temperatura mayor a 38 °C en una toma.\n• Temperatura menor a 35,5 °C mantenida, que no cede con abrigo, en niños menores de 2 años.\n• Calofríos, aunque la temperatura no llegue a 38 °C: se considera fiebre de consulta.\nTambién si aparece:\n• Sangrado o moretones sin motivo.\n• Sarpullido (erupción en la piel).\n• Reacción alérgica, como hinchazón de la boca o la garganta, picazón intensa o dificultad para tragar.\n• Escalofríos intensos.\n• Dolor o sensibilidad donde se inyectó la quimioterapia o donde está el catéter.\n• Dolor no habitual, incluidos dolores de cabeza intensos.\n• Falta de aire o dificultad para respirar: llama primero al 131 (SAMU).\n• Diarrea o vómitos persistentes.\n• Sangre en las heces o en la orina.',
     fuente:
         'PINDA, Urgencias (pindachile.cl/urgencias) y American Cancer Society, efectos secundarios de la quimioterapia',
     contenidoRelacionadoId: 'efectos-secundarios-de-la-quimioterapia-infantil',
@@ -96,7 +96,7 @@ const List<PreguntaBase> preguntasFrecuentes = [
     pregunta:
         'Si le sangra la nariz o aparecen petequias, ¿qué debo hacer antes de llegar al hospital?',
     respuesta:
-        'Si en la piel aparecen pequeños puntos rojos (petequias), moretones sin motivo, o sangra la nariz o las encías, contacta al equipo tratante y cuéntale la situación para recibir orientación. Es probable que algunos componentes de la sangre estén bajos (glóbulos rojos, plaquetas) y sea necesario controlar con exámenes y transfundir.\nSi con los días aparecen más petequias, o el sangrado no cede al presionar la zona, el niño debe ser evaluado y atendido en el hospital.',
+        'Si en la piel aparecen pequeños puntos rojos (petequias), moretones sin motivo, o sangra la nariz o las encías, contacta al equipo tratante y cuéntale la situación para recibir orientación. Es probable que algunos componentes de la sangre estén bajos (glóbulos rojos, plaquetas) y sea necesario controlar con exámenes y transfundir.\nSi con los días aparecen más petequias, o el sangrado no cede al presionar la zona, el niño debe ser evaluado y atendido en el hospital.\nAnte cualquier duda, llama a su médico tratante y, si los síntomas persisten, acude a urgencia.',
     fuente: 'PINDA, Urgencias (pindachile.cl/urgencias)',
     claves: [
       'sangra',
@@ -114,7 +114,7 @@ const List<PreguntaBase> preguntasFrecuentes = [
     categoria: 'Sangrado',
     pregunta: '¿Cómo hacer un taponamiento nasal si le sangra la nariz?',
     respuesta:
-        '1. Mantente tranquilo y calma al niño.\n2. Siéntalo y pídele que mire hacia abajo. Si levanta la cabeza y el sangrado es abundante, puede tragar sangre y atorarse.\n3. Presiona con los dedos la parte blanda de la nariz (aleta nasal), introduce un algodón en la fosa nasal y mantén la cabeza hacia abajo por 10 minutos.\n4. Si tienes una compresa fría, aplícala en la zona para ayudar a detener el sangrado. Es recomendable guardar una en el congelador para estas urgencias.\n5. Observa si el algodón sigue manchándose y la sangre escurre por los bordes, y pregúntale si siente que traga sangre: en ese caso el sangrado sigue activo. No retires el algodón, porque se saldría el tapón de coagulación y el sangrado continuaría. Es preferible apoyar otro algodón por fuera para absorber el exceso.\n6. Si a pesar de estas medidas el sangrado continúa, acude al servicio de urgencia.',
+        '1. Mantente tranquilo y calma al niño.\n2. Siéntalo y pídele que mire hacia abajo. Si levanta la cabeza y el sangrado es abundante, puede tragar sangre y atorarse.\n3. Presiona con los dedos la parte blanda de la nariz (aleta nasal), introduce un algodón en la fosa nasal y mantén la cabeza hacia abajo por 10 minutos.\n4. Si tienes una compresa fría, aplícala en la zona para ayudar a detener el sangrado. Es recomendable guardar una en el congelador para estas urgencias.\n5. Observa si el algodón sigue manchándose y la sangre escurre por los bordes, y pregúntale si siente que traga sangre: en ese caso el sangrado sigue activo. No retires el algodón, porque se saldría el tapón de coagulación y el sangrado continuaría. Es preferible apoyar otro algodón por fuera para absorber el exceso.\n6. Si a pesar de estas medidas el sangrado continúa, llama a su médico tratante y, si persiste, acude a urgencia para un manejo más avanzado.',
     fuente: 'PINDA, Urgencias (pindachile.cl/urgencias)',
     claves: [
       'nariz',
@@ -131,14 +131,17 @@ const List<PreguntaBase> preguntasFrecuentes = [
     categoria: 'Catéter',
     pregunta: '¿Qué cuidados se deben tener con el catéter central?',
     respuesta:
-        'Muchas quimioterapias irritan las venas y, con el tiempo, se vuelve más difícil puncionarlas e instalar vías venosas. Por eso hay que cuidar bien el catéter. Los cuidados dependen del tipo.\nCatéter parcialmente implantable (Hickman o Groshong), con una parte dentro del cuerpo y otra afuera:\n1. Evitar que se salga.\n2. Mantener un buen aseo, con baños y duchas.\n3. No sumergir el catéter: el apósito no debe mojarse. Envuélvelo con plástico y lava esa zona por partes con un paño húmedo y suave.\n4. No bañarse en piscinas, lagos, ríos ni mar.\n5. Si el catéter se moja o humedece, comunícate de inmediato con enfermería de tu centro de salud, porque hay que hacer curación y cambiar el apósito.\n6. Evitar juegos bruscos o deportes de contacto, para que no se salga por accidente.\nCatéter totalmente implantable (Gripper), bajo la piel, que se ve como un pequeño bulto:\n1. Mantener aseo, baño y ducha.\n2. Si no tiene la aguja instalada, puede ducharse sin problema.\n3. Si tiene la aguja instalada, el apósito no debe mojarse: envuélvelo con plástico, evita que el chorro de agua llegue a la zona y lava por partes con un paño húmedo y suave.\n4. No bañarse en piscinas, lagos, ríos ni mar, aunque el catéter esté bajo la piel.\n5. Si el parche se moja o humedece, comunícate de inmediato con enfermería, porque hay que hacer curación y cambiar el apósito.\n6. Evitar juegos bruscos o deportes de contacto.\n7. Evitar golpes en la zona del reservorio.',
-    fuente: 'PINDA, Urgencias (pindachile.cl/urgencias)',
+        'Muchas quimioterapias irritan las venas y, con el tiempo, se vuelve más difícil puncionarlas e instalar vías venosas. Por eso hay que cuidar bien el catéter. Los cuidados dependen del tipo.\nCatéter parcialmente implantable (Hickman o Groshong), con una parte dentro del cuerpo y otra afuera:\n1. Evitar que se salga.\n2. Mantener un buen aseo, con baños y duchas.\n3. No sumergir el catéter: el apósito no debe mojarse. Envuélvelo con plástico y lava esa zona por partes con un paño húmedo y suave.\n4. No bañarse en piscinas, lagos, ríos ni mar.\n5. Si el catéter se moja o humedece, comunícate de inmediato con enfermería de tu centro de salud, porque hay que hacer curación y cambiar el apósito.\n6. Evitar juegos bruscos o deportes de contacto, para que no se salga por accidente.\nCatéter totalmente implantable (Port-a-cath), bajo la piel, que se ve como un pequeño bulto:\n1. Mantener aseo, baño y ducha.\n2. Si no tiene la aguja instalada, puede ducharse sin problema.\n3. Si tiene la aguja instalada, el apósito no debe mojarse: envuélvelo con plástico, evita que el chorro de agua llegue a la zona y lava por partes con un paño húmedo y suave.\n4. No bañarse en piscinas, lagos, ríos ni mar, aunque el catéter esté bajo la piel.\n5. Si el parche se moja o humedece, comunícate de inmediato con enfermería, porque hay que hacer curación y cambiar el apósito.\n6. Evitar juegos bruscos o deportes de contacto.\n7. Evitar golpes en la zona del reservorio.',
+    fuente:
+        'PINDA, Urgencias (pindachile.cl/urgencias) y Revista Sanitaria de Investigación, manejo de catéteres venosos centrales en pacientes oncológicos',
     contenidoRelacionadoId: 'guia-del-cateter-venoso-central-pediatrico',
     claves: [
       'catéter',
       'cateter',
       'hickman',
       'groshong',
+      'port-a-cath',
+      'portacath',
       'gripper',
       'reservorio',
       'apósito',
@@ -382,7 +385,8 @@ const List<PreguntaBase> preguntasFrecuentes = [
     id: 'estrenimiento-urgencia',
     categoria: 'Molestias digestivas',
     pregunta: '¿Cuánto tiempo sin evacuar se considera una urgencia?',
-    respuesta: 'Cuando pasa más de 3 días sin evacuar el intestino.',
+    respuesta:
+        'Cuando pasa más de 3 días sin evacuar el intestino. Ante cualquier duda, llama a su médico tratante.',
     fuente: 'Guía de cuidado del niño en oncología',
     claves: ['días', 'evacuar', 'evacúa', 'no evacúa', 'cuánto tiempo'],
   ),
