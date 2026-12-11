@@ -85,7 +85,6 @@ class _RegistroState extends ConsumerState<Registro> {
         icono: Icons.family_restroom_outlined,
         alCambiar: (v) => setState(() => f.relacion = v),
         mensajeValidacion: 'Selecciona una relación',
-        buscable: true,
       ),
       if (f.relacion == 'Otro')
         CampoEtiquetado(
@@ -192,7 +191,6 @@ class _RegistroState extends ConsumerState<Registro> {
         icono: Icons.medical_information_outlined,
         alCambiar: (v) => setState(() => f.diagnostico = v),
         mensajeValidacion: 'Selecciona el diagnóstico',
-        buscable: true,
       ),
       if (f.diagnostico == 'Otro')
         CampoEtiquetado(

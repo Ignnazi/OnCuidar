@@ -273,7 +273,6 @@ class _DialogoPacienteState extends State<_DialogoPaciente> {
                 ),
               ),
               mensajeValidacion: 'Selecciona el diagnóstico',
-              buscable: true,
             ),
             if (_diagnostico == Diagnostico.otro) ...[
               CampoFormulario(

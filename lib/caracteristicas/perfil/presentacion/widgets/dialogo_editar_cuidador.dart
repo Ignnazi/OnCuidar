@@ -182,7 +182,6 @@ class _DialogoEditarCuidadorState extends State<_DialogoEditarCuidador> {
                   ),
                 ),
                 mensajeValidacion: 'Selecciona el parentesco',
-                buscable: true,
               ),
               if (_parentesco == Parentesco.otro) ...[
                 CampoFormulario(
