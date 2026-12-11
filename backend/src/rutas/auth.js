@@ -6,7 +6,7 @@ const config = require('../config');
 const correo = require('../correo');
 const plantillas = require('../plantillas');
 const sellado = require('../sellado');
-const { firmarToken, requiereToken, limitarIntentos, MIN_CONTRASENA } = require('../auth');
+const { firmarToken, requiereToken, limitarIntentos, limitarPorIp, MIN_CONTRASENA } = require('../auth');
 const { ErrorHttp, cuerpoObjeto, correoValido, normalizarCorreo } = require('../validacion');
 
 const router = express.Router();
@@ -56,7 +56,7 @@ function enviarSinEsperar(destino, token, tipo) {
   enviarConfirmacion(destino, token, tipo).catch((e) => console.error(`[correo ${tipo}]`, e.message));
 }
 
-router.use('/auth', limitarIntentos());
+router.use('/auth', limitarPorIp(), limitarIntentos());
 
 router.post('/auth/registro', async (req, res) => {
   const { correo: c, contrasena } = cuerpoObjeto(req);

@@ -11,6 +11,7 @@ const config = {
   hmacCorreo: env.HMAC_CORREO || '',
   urlPublica: (env.URL_PUBLICA || 'http://localhost:8080').replace(/\/$/, ''),
   limiteAuth: Number(env.LIMITE_AUTH || 30),
+  limiteAuthIp: Number(env.LIMITE_AUTH_IP || 300),
   ventanaAuthMs: Number(env.VENTANA_AUTH_MS || 15 * 60 * 1000),
   esperaRecuperacionSeg: 60,
   // Limites de tiempo del pool de PostgreSQL

@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const config = require('./config');
 const db = require('./db');
+const { normalizarCorreo } = require('./validacion');
 
 // Si la contrasena cambia, la huella cambia y los tokens anteriores dejan de servir
 const huella = (contrasenaHash) => crypto.createHash('sha256').update(contrasenaHash).digest('hex').slice(0, 16);
@@ -27,31 +28,43 @@ async function requiereToken(req, res, next) {
   next();
 }
 
-// Limite por IP en memoria
-function limitarIntentos() {
+function clavePorCuenta(req) {
+  if (req.uid) return `u:${req.uid}`;
+  const correo = req.body?.correo;
+  if (typeof correo === 'string' && correo.trim()) return `c:${normalizarCorreo(correo)}`;
+  const sesion = req.get('authorization');
+  if (sesion) return `s:${crypto.createHash('sha256').update(sesion).digest('hex')}`;
+  return `ip:${req.ip}`;
+}
+
+// Limite de intentos en memoria
+function limitarIntentos({ clave = clavePorCuenta, limite = () => config.limiteAuth } = {}) {
   const contadores = new Map();
   let ultimaLimpieza = Date.now();
   return (req, res, next) => {
     const ahora = Date.now();
-    // Se borran las IP vencidas para que el mapa no crezca sin fin
+    // Se borran las claves vencidas para que el mapa no crezca sin fin
     if (ahora - ultimaLimpieza > config.ventanaAuthMs) {
-      for (const [ip, v] of contadores) if (v.vence < ahora) contadores.delete(ip);
+      for (const [k, v] of contadores) if (v.vence < ahora) contadores.delete(k);
       ultimaLimpieza = ahora;
     }
-    let c = contadores.get(req.ip);
+    const k = clave(req);
+    let c = contadores.get(k);
     if (!c || c.vence < ahora) {
       c = { cuenta: 0, vence: ahora + config.ventanaAuthMs };
-      contadores.set(req.ip, c);
+      contadores.set(k, c);
     }
     c.cuenta += 1;
-    if (c.cuenta > config.limiteAuth) {
+    if (c.cuenta > limite()) {
       return res.status(429).json({ error: 'Demasiados intentos, espera unos minutos' });
     }
     next();
   };
 }
 
+const limitarPorIp = () => limitarIntentos({ clave: (req) => req.ip, limite: () => config.limiteAuthIp });
+
 // Solo al crear o cambiar la contrasena, el login no la revisa
 const MIN_CONTRASENA = 8;
 
-module.exports = { firmarToken, requiereToken, limitarIntentos, MIN_CONTRASENA };
+module.exports = { firmarToken, requiereToken, limitarIntentos, limitarPorIp, MIN_CONTRASENA };
