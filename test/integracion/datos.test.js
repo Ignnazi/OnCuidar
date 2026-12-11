@@ -74,8 +74,8 @@ describe('registros clinicos', () => {
 
   test('PI-03 upsert idempotente y merge con null que borra la clave', async () => {
     const cuerpo = {
-      fecha: '2026-01-05T10:00:00.000Z', creadoEn: '2026-01-05T10:00:00.000Z', tipoRegistro: 'diario',
-      nivelAlerta: 'verde', versionEncriptacion: 2, cifrados: { datos_cifrados: 'AAA', nota_cifrada: 'BBB' },
+      fecha: '2026-01-05T10:00:00.000Z', creadoEn: '2026-01-05T10:00:00.000Z', tipoRegistro: 'programado',
+      nivelAlerta: 'normal', versionEncriptacion: 2, cifrados: { datos_cifrados: 'AAA', nota_cifrada: 'BBB' },
     };
     // Paciente propio para no depender de otra prueba
     expect((await put(a, 'pacientes/pi3', {})).status).toBe(200);
@@ -88,7 +88,24 @@ describe('registros clinicos', () => {
 
     const m = await put(a, 'pacientes/pi3/registros/idem', { cifrados: { nota_cifrada: null, otra_cifrada: 'CCC' } });
     expect(m.body.cifrados).toEqual({ datos_cifrados: 'AAA', otra_cifrada: 'CCC' });
-    expect(m.body.nivelAlerta).toBe('verde');
+    expect(m.body.nivelAlerta).toBe('normal');
+  });
+
+  test('los valores fuera de las listas enum son 400', async () => {
+    await put(a, 'pacientes/pv', {});
+    expect((await put(a, 'pacientes/pv/registros/x1', { tipoRegistro: 'diario', cifrados: {} })).status).toBe(400);
+    expect((await put(a, 'pacientes/pv/registros/x2', { nivelAlerta: 'verde', cifrados: {} })).status).toBe(400);
+    expect((await put(a, 'pacientes/pv', { diagnostico: 'Leucemia' })).status).toBe(400);
+    expect((await put(a, 'pacientes/pv', { faseTratamiento: 'final' })).status).toBe(400);
+    expect((await put(a, 'pacientes/pv/recordatorios/x3', { tipo: 'examen', cifrados: {} })).status).toBe(400);
+
+    const p = await put(a, 'pacientes/pv', { diagnostico: 'otro', faseTratamiento: 'remision' });
+    expect(p.body.diagnostico).toBe('otro');
+    expect(p.body.faseTratamiento).toBe('remision');
+    const r = await put(a, 'pacientes/pv/recordatorios/x4', { tipo: 'cita', cifrados: {} });
+    expect(r.body.tipo).toBe('cita');
+    expect((await put(a, 'cuidador', { parentesco: 'vecina' })).status).toBe(400);
+    expect((await put(a, 'cuidador', { parentesco: 'abuela' })).body.parentesco).toBe('abuela');
   });
 
   test('paginacion por antesDeCreadoEn y rango desde/hasta', async () => {

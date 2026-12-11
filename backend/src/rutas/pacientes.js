@@ -4,8 +4,11 @@ const { requiereToken } = require('../auth');
 const { upsert, iso } = require('../upsert');
 const {
   ErrorHttp, cuerpoObjeto, rechazarEnClaro, leerCifrados, fechaOpcional, booleanoOpcional,
-  enteroOpcional, textoOpcional, validarId, limite,
+  enteroOpcional, textoOpcional, valorDeListaOpcional, validarId, limite,
 } = require('../validacion');
+const {
+  TIPOS_REGISTRO, NIVELES_ALERTA, DIAGNOSTICOS, FASES_TRATAMIENTO, TIPOS_RECORDATORIO,
+} = require('../listas');
 
 const router = express.Router();
 router.use('/pacientes', requiereToken);
@@ -23,6 +26,8 @@ const pacienteAJson = (p) => ({
   id: p.id,
   notificacionesActivas: p.notificaciones_activas,
   maximoRegistrosDia: p.maximo_registros_dia,
+  diagnostico: p.diagnostico,
+  faseTratamiento: p.fase_tratamiento,
   archivado: p.archivado,
   creadoEn: iso(p.creado_en),
   versionEncriptacion: p.version_encriptacion,
@@ -43,6 +48,7 @@ const registroAJson = (r) => ({
 const recordatorioAJson = (r) => ({
   id: r.id,
   pacienteId: r.paciente_id,
+  tipo: r.tipo,
   activo: r.activo,
   creadoEn: iso(r.creado_en),
   versionEncriptacion: r.version_encriptacion,
@@ -98,6 +104,9 @@ router.put('/pacientes/:id', async (req, res) => {
     campos: {
       notificaciones_activas: booleanoOpcional(cuerpo.notificacionesActivas, 'notificacionesActivas'),
       maximo_registros_dia: topeDiario(cuerpo.maximoRegistrosDia),
+      diagnostico: valorDeListaOpcional(cuerpo.diagnostico, 'diagnostico', DIAGNOSTICOS, { nuloPermitido: true }),
+      fase_tratamiento: valorDeListaOpcional(
+        cuerpo.faseTratamiento, 'faseTratamiento', FASES_TRATAMIENTO, { nuloPermitido: true }),
       archivado: booleanoOpcional(cuerpo.archivado, 'archivado'),
       creado_en: fechaOpcional(cuerpo.creadoEn, 'creadoEn'),
       version_encriptacion: enteroOpcional(cuerpo.versionEncriptacion, 'versionEncriptacion'),
@@ -170,8 +179,8 @@ router.put('/pacientes/:pid/registros/:rid', async (req, res) => {
   const campos = {
     fecha: fechaOpcional(cuerpo.fecha, 'fecha', { nulaPermitida: true }),
     creado_en: fechaOpcional(cuerpo.creadoEn, 'creadoEn'),
-    tipo_registro: textoOpcional(cuerpo.tipoRegistro, 'tipoRegistro', { nuloPermitido: true }),
-    nivel_alerta: textoOpcional(cuerpo.nivelAlerta, 'nivelAlerta', { nuloPermitido: true }),
+    tipo_registro: valorDeListaOpcional(cuerpo.tipoRegistro, 'tipoRegistro', TIPOS_REGISTRO, { nuloPermitido: true }),
+    nivel_alerta: valorDeListaOpcional(cuerpo.nivelAlerta, 'nivelAlerta', NIVELES_ALERTA, { nuloPermitido: true }),
     version_encriptacion: enteroOpcional(cuerpo.versionEncriptacion, 'versionEncriptacion'),
   };
   await exigirPaciente(req.uid, req.params.pid, { avisarBorrado: true });
@@ -212,6 +221,7 @@ router.put('/pacientes/:pid/recordatorios/:rid', async (req, res) => {
   }
   const cifrados = leerCifrados(cuerpo);
   const campos = {
+    tipo: valorDeListaOpcional(cuerpo.tipo, 'tipo', TIPOS_RECORDATORIO, { nuloPermitido: true }),
     activo: booleanoOpcional(cuerpo.activo, 'activo'),
     creado_en: fechaOpcional(cuerpo.creadoEn, 'creadoEn'),
     version_encriptacion: enteroOpcional(cuerpo.versionEncriptacion, 'versionEncriptacion'),

@@ -151,7 +151,7 @@ En parra hay que agregar `GRAFANA_USUARIO` al `.env` antes de desplegar esta ver
 
 La base de datos no se respalda. OnCuidar es un prototipo sin pacientes reales y los datos de prueba se recrean con `database/init.sql`. Copiar datos de salud fuera del servidor institucional, por ejemplo a un equipo personal, no sería adecuado.
 
-Los datos del paciente, como nombre, RUT, edad, diagnóstico y registros clínicos, se cifran en el teléfono con AES-GCM de 256 bits antes de enviarse. El servidor solo guarda la versión cifrada. El correo del cuidador queda sin cifrar porque se usa para iniciar sesión.
+Los datos del paciente, como nombre, RUT, edad y los valores de los registros clínicos, se cifran en el teléfono con AES-GCM de 256 bits antes de enviarse. El servidor solo guarda la versión cifrada. Las opciones de listas cerradas, como el diagnóstico, la fase de tratamiento, el parentesco o el nivel de alerta, se guardan sin cifrar para que la base de datos las valide; si se elige "Otro", el texto escrito se cifra. El correo del cuidador queda sin cifrar porque se usa para iniciar sesión.
 
 El registro responde 409 si el correo ya tiene cuenta. Es a propósito, para que la persona sepa que debe iniciar sesión. El límite de intentos por IP hace lento probar muchos correos.
 

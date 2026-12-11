@@ -6,10 +6,10 @@ class ErrorHttp extends Error {
 }
 
 const PROHIBIDOS = {
-  pacientes: ['nombreCompleto', 'rut', 'edad', 'fechaNacimiento', 'diagnostico', 'tratamientoFase', 'centroSaludNombre',
+  pacientes: ['nombreCompleto', 'rut', 'edad', 'fechaNacimiento', 'tratamientoFase', 'centroSaludNombre',
     'centroSaludDireccion', 'centroSaludTelefono', 'contactoEmergenciaNombre', 'contactoEmergenciaTelefono'],
   registros: ['generalNotes', 'alertMessage', 'observaciones', 'mensajeAlerta', 'sintomas', 'signosVitales'],
-  recordatorios: ['titulo', 'descripcion', 'tipo', 'fechaHora', 'diasRepeticion', 'recurrencia', 'completadoEn'],
+  recordatorios: ['titulo', 'descripcion', 'fechaHora', 'diasRepeticion', 'recurrencia', 'completadoEn'],
   conversaciones: ['titulo', 'mensajes', 'primeraPregunta'],
   usuario: ['nombre', 'telefono', 'relacion', 'correo_respaldo', 'correo_respaldo_hash'],
 };
@@ -80,6 +80,15 @@ function textoOpcional(valor, nombre, { nuloPermitido = false } = {}) {
   return valor;
 }
 
+function valorDeListaOpcional(valor, nombre, permitidos, { nuloPermitido = false } = {}) {
+  if (valor === undefined) return undefined;
+  if (valor === null && nuloPermitido) return null;
+  if (typeof valor !== 'string' || !permitidos.includes(valor)) {
+    throw new ErrorHttp(400, `${nombre} debe ser uno de: ${permitidos.join(', ')}`);
+  }
+  return valor;
+}
+
 function validarId(id, nombre = 'id') {
   if (!/^[A-Za-z0-9_.:-]{1,128}$/.test(id)) throw new ErrorHttp(400, `${nombre} inválido`);
   return id;
@@ -100,5 +109,5 @@ const normalizarCorreo = (c) => c.trim().toLowerCase();
 
 module.exports = {
   ErrorHttp, cuerpoObjeto, rechazarEnClaro, leerCifrados, fechaOpcional, booleanoOpcional,
-  enteroOpcional, textoOpcional, validarId, limite, correoValido, normalizarCorreo,
+  enteroOpcional, textoOpcional, valorDeListaOpcional, validarId, limite, correoValido, normalizarCorreo,
 };
