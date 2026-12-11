@@ -2,7 +2,10 @@ const express = require('express');
 const db = require('../db');
 const { requiereToken } = require('../auth');
 const { iso } = require('../upsert');
-const { ErrorHttp, cuerpoObjeto, rechazarEnClaro, leerCifrados, enteroOpcional } = require('../validacion');
+const {
+  ErrorHttp, cuerpoObjeto, rechazarEnClaro, leerCifrados, enteroOpcional, valorDeListaOpcional,
+} = require('../validacion');
+const { PARENTESCOS } = require('../listas');
 
 const router = express.Router();
 router.use('/cuidador', requiereToken);
@@ -13,6 +16,7 @@ const aJson = (u) => ({
   creadoEn: iso(u.creado_en),
   versionEncriptacion: u.version_encriptacion,
   cifrados: u.cifrados ?? {},
+  parentesco: u.parentesco,
   pendienteCorreo: u.pendiente_correo,
   pendienteCorreoTipo: u.pendiente_correo_tipo,
   pendienteCorreoSolicitadoEn: iso(u.pendiente_correo_solicitado_en),
@@ -38,6 +42,7 @@ router.put('/cuidador', async (req, res) => {
   const { poner, borrar } = leerCifrados(cuerpo);
   const campos = {
     version_encriptacion: enteroOpcional(cuerpo.versionEncriptacion, 'versionEncriptacion'),
+    parentesco: valorDeListaOpcional(cuerpo.parentesco, 'parentesco', PARENTESCOS, { nuloPermitido: true }),
   };
   const sets = [];
   const params = [req.uid];
