@@ -1,4 +1,5 @@
 import 'package:oncuidar/caracteristicas/pacientes/dominio/fecha_nacimiento.dart';
+import 'package:oncuidar/caracteristicas/pacientes/dominio/listas_paciente.dart';
 import 'package:oncuidar/caracteristicas/pacientes/dominio/paciente.dart';
 import 'package:oncuidar/nucleo/datos/base_datos_segura.dart';
 import 'package:oncuidar/nucleo/datos/rutas_api.dart';
@@ -59,16 +60,24 @@ class RepositorioPacientes {
       valor: datos['fechaNacimiento'],
       clave: 'fecha_nacimiento_cifrada',
     );
-    await campo(
-      claveFormulario: 'diagnostico',
-      valor: datos['diagnostico'],
-      clave: 'diagnostico_cifrado',
-    );
-    await campo(
-      claveFormulario: 'tratamientoFase',
-      valor: datos['tratamientoFase'],
-      clave: 'fase_tratamiento_cifrado',
-    );
+    if (datos.containsKey('diagnostico')) {
+      await _ponerOpcion(
+        plano,
+        Diagnostico.values,
+        datos['diagnostico'] as String?,
+        claveCodigo: 'diagnostico',
+        claveCifrada: 'diagnostico_cifrado',
+      );
+    }
+    if (datos.containsKey('tratamientoFase')) {
+      await _ponerOpcion(
+        plano,
+        FaseTratamiento.values,
+        datos['tratamientoFase'] as String?,
+        claveCodigo: 'faseTratamiento',
+        claveCifrada: 'fase_tratamiento_cifrado',
+      );
+    }
     await campo(
       claveFormulario: 'centroSaludNombre',
       valor: datos['centroSaludNombre'],
@@ -159,6 +168,18 @@ class RepositorioPacientes {
     );
   }
 
+  Future<void> _ponerOpcion<T extends OpcionLista>(
+    Map<String, dynamic> data,
+    List<T> opciones,
+    String? texto, {
+    required String claveCodigo,
+    required String claveCifrada,
+  }) async {
+    final (:codigo, :detalle) = codificarOpcion(opciones, texto);
+    data[claveCodigo] = codigo;
+    await bd.reemplazarPorCifrado(data, plano: detalle, cifrado: claveCifrada);
+  }
+
   Future<Map<String, dynamic>> _cifrarPaciente(Paciente p) async {
     final data = <String, dynamic>{
       'notificacionesActivas': true,
@@ -182,15 +203,19 @@ class RepositorioPacientes {
       plano: nacimiento == null ? null : fechaNacimientoGuardada(nacimiento),
       cifrado: 'fecha_nacimiento_cifrada',
     );
-    await bd.reemplazarPorCifrado(
+    await _ponerOpcion(
       data,
-      plano: p.diagnostico,
-      cifrado: 'diagnostico_cifrado',
+      Diagnostico.values,
+      p.diagnostico,
+      claveCodigo: 'diagnostico',
+      claveCifrada: 'diagnostico_cifrado',
     );
-    await bd.reemplazarPorCifrado(
+    await _ponerOpcion(
       data,
-      plano: p.tratamientoFase,
-      cifrado: 'fase_tratamiento_cifrado',
+      FaseTratamiento.values,
+      p.tratamientoFase,
+      claveCodigo: 'faseTratamiento',
+      claveCifrada: 'fase_tratamiento_cifrado',
     );
     await bd.reemplazarPorCifrado(
       data,
@@ -237,10 +262,15 @@ class RepositorioPacientes {
       rut: await bd.descifrarCampo(datos, 'rut_cifrado'),
       edad: int.tryParse(edad ?? ''),
       fechaNacimiento: DateTime.tryParse(nacimiento ?? ''),
-      diagnostico: await bd.descifrarCampo(datos, 'diagnostico_cifrado'),
-      tratamientoFase: await bd.descifrarCampo(
-        datos,
-        'fase_tratamiento_cifrado',
+      diagnostico: textoDeOpcion(
+        Diagnostico.values,
+        datos['diagnostico'] as String?,
+        await bd.descifrarCampo(datos, 'diagnostico_cifrado'),
+      ),
+      tratamientoFase: textoDeOpcion(
+        FaseTratamiento.values,
+        datos['faseTratamiento'] as String?,
+        await bd.descifrarCampo(datos, 'fase_tratamiento_cifrado'),
       ),
       centroSaludNombre: await bd.descifrarCampo(
         datos,

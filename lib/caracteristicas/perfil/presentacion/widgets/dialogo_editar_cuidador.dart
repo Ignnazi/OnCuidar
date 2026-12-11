@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:oncuidar/caracteristicas/autenticacion/presentacion/widgets/campos_registro.dart';
+import 'package:oncuidar/caracteristicas/perfil/dominio/parentesco.dart';
 import 'package:oncuidar/compartido/widgets/aviso_app.dart';
 import 'package:oncuidar/compartido/widgets/boton_principal.dart';
 import 'package:oncuidar/compartido/widgets/campos_formulario.dart';
@@ -53,7 +55,8 @@ class _DialogoEditarCuidador extends StatefulWidget {
 class _DialogoEditarCuidadorState extends State<_DialogoEditarCuidador> {
   late final TextEditingController _nombreController;
   late final TextEditingController _telefonoController;
-  late final TextEditingController _relacionController;
+  Parentesco? _parentesco;
+  late final TextEditingController _otroParentescoController;
   late final TextEditingController _direccionController;
   final _formKey = GlobalKey<FormState>();
 
@@ -66,8 +69,14 @@ class _DialogoEditarCuidadorState extends State<_DialogoEditarCuidador> {
     _telefonoController = TextEditingController(
       text: (widget.cuidador['telefono'] as String?) ?? '',
     );
-    _relacionController = TextEditingController(
-      text: (widget.cuidador['relacion'] as String?) ?? '',
+    final relacion =
+        normalizarParentesco(widget.cuidador['relacion'] as String?)?.trim() ??
+        '';
+    _parentesco = relacion.isEmpty
+        ? null
+        : opcionPorEtiqueta(Parentesco.values, relacion) ?? Parentesco.otro;
+    _otroParentescoController = TextEditingController(
+      text: _parentesco == Parentesco.otro ? relacion : '',
     );
     _direccionController = TextEditingController(
       text: (widget.cuidador['direccion'] as String?) ?? '',
@@ -78,7 +87,7 @@ class _DialogoEditarCuidadorState extends State<_DialogoEditarCuidador> {
   void dispose() {
     _nombreController.dispose();
     _telefonoController.dispose();
-    _relacionController.dispose();
+    _otroParentescoController.dispose();
     _direccionController.dispose();
     super.dispose();
   }
@@ -89,7 +98,10 @@ class _DialogoEditarCuidadorState extends State<_DialogoEditarCuidador> {
     final nav = Navigator.of(context);
     final nombre = _nombreController.text.trim();
     final telefono = _telefonoController.text.trim();
-    final relacion = _relacionController.text.trim();
+    final parentesco = _parentesco!;
+    final relacion = parentesco.esOtro
+        ? _otroParentescoController.text.trim()
+        : parentesco.etiqueta;
     final direccion = _direccionController.text.trim();
     final alGuardar = widget.alGuardar;
     nav.pop();
@@ -159,16 +171,31 @@ class _DialogoEditarCuidadorState extends State<_DialogoEditarCuidador> {
                     : null,
               ),
               const SizedBox(height: 12),
-              CampoFormulario(
-                controlador: _relacionController,
-                textoAyuda: 'Parentesco (madre, padre, tía…) *',
+              DesplegableEtiquetado(
+                etiqueta: 'Parentesco *',
+                valor: _parentesco?.etiqueta,
+                opciones: [for (final p in Parentesco.values) p.etiqueta],
                 icono: Icons.family_restroom_outlined,
-                accionTeclado: TextInputAction.next,
-                validador: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Ingresa el parentesco'
-                    : null,
+                alCambiar: (valor) => setState(
+                  () => _parentesco = Parentesco.values.firstWhere(
+                    (p) => p.etiqueta == valor,
+                  ),
+                ),
+                mensajeValidacion: 'Selecciona el parentesco',
+                buscable: true,
               ),
-              const SizedBox(height: 12),
+              if (_parentesco == Parentesco.otro) ...[
+                CampoFormulario(
+                  controlador: _otroParentescoController,
+                  textoAyuda: 'Escribe el parentesco *',
+                  icono: Icons.edit_note_outlined,
+                  accionTeclado: TextInputAction.next,
+                  validador: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Escribe el parentesco'
+                      : null,
+                ),
+                const SizedBox(height: 12),
+              ],
               CampoFormulario(
                 controlador: _telefonoController,
                 textoAyuda: 'Teléfono *',

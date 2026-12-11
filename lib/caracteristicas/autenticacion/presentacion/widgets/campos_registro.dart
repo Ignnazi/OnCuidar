@@ -63,6 +63,7 @@ class DesplegableEtiquetado extends StatelessWidget {
     required this.icono,
     required this.alCambiar,
     required this.mensajeValidacion,
+    this.buscable = false,
   });
 
   final String etiqueta;
@@ -72,6 +73,8 @@ class DesplegableEtiquetado extends StatelessWidget {
   final ValueChanged<String?> alCambiar;
   final String mensajeValidacion;
 
+  final bool buscable;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -79,26 +82,103 @@ class DesplegableEtiquetado extends StatelessWidget {
       children: [
         EtiquetaCampo(texto: etiqueta),
         const SizedBox(height: 8),
-        DropdownButtonFormField<String>(
-          initialValue: valor,
-          isExpanded: true,
-          decoration: decoracionEntrada(
-            textoAyuda: 'Seleccionar',
+        if (buscable)
+          _DesplegableBuscable(
+            valor: valor,
+            opciones: opciones,
             icono: icono,
+            alCambiar: alCambiar,
+            mensajeValidacion: mensajeValidacion,
+          )
+        else
+          DropdownButtonFormField<String>(
+            initialValue: valor,
+            isExpanded: true,
+            decoration: decoracionEntrada(
+              textoAyuda: 'Seleccionar',
+              icono: icono,
+            ),
+            items: opciones
+                .map(
+                  (opcion) => DropdownMenuItem(
+                    value: opcion,
+                    child: Text(
+                      opcion,
+                      style: GoogleFonts.nunito(fontSize: 14),
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: alCambiar,
+            validator: (v) => v == null ? mensajeValidacion : null,
           ),
-          items: opciones
-              .map(
-                (opcion) => DropdownMenuItem(
-                  value: opcion,
-                  child: Text(opcion, style: GoogleFonts.nunito(fontSize: 14)),
-                ),
-              )
-              .toList(),
-          onChanged: alCambiar,
-          validator: (v) => v == null ? mensajeValidacion : null,
-        ),
         const SizedBox(height: 16),
       ],
+    );
+  }
+}
+
+class _DesplegableBuscable extends StatelessWidget {
+  const _DesplegableBuscable({
+    required this.valor,
+    required this.opciones,
+    required this.icono,
+    required this.alCambiar,
+    required this.mensajeValidacion,
+  });
+
+  final String? valor;
+  final List<String> opciones;
+  final IconData icono;
+  final ValueChanged<String?> alCambiar;
+  final String mensajeValidacion;
+
+  @override
+  Widget build(BuildContext context) {
+    OutlineInputBorder borde(Color color, [double ancho = 1]) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: color, width: ancho),
+        );
+    return FormField<String>(
+      initialValue: valor,
+      validator: (v) => v == null ? mensajeValidacion : null,
+      builder: (campo) => DropdownMenu<String>(
+        initialSelection: campo.value,
+        expandedInsets: EdgeInsets.zero,
+        enableFilter: true,
+        requestFocusOnTap: true,
+        menuHeight: 320,
+        hintText: 'Escribe para buscar',
+        errorText: campo.errorText,
+        leadingIcon: Icon(icono, size: 20, color: Paleta.doradoOscuro),
+        textStyle: GoogleFonts.nunito(
+          fontSize: 14,
+          color: Paleta.textoPrincipal,
+        ),
+        inputDecorationTheme: InputDecorationThemeData(
+          hintStyle: GoogleFonts.nunito(color: Paleta.textoAyuda, fontSize: 14),
+          filled: true,
+          fillColor: Paleta.fondoEntrada,
+          border: borde(Paleta.bordeTarjeta),
+          enabledBorder: borde(Paleta.bordeTarjeta),
+          focusedBorder: borde(Paleta.doradoPrincipal, 2),
+          errorBorder: borde(Paleta.error),
+          focusedErrorBorder: borde(Paleta.error, 2),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 14,
+          ),
+        ),
+        dropdownMenuEntries: [
+          for (final opcion in opciones)
+            DropdownMenuEntry(value: opcion, label: opcion),
+        ],
+        onSelected: (v) {
+          campo.didChange(v);
+          alCambiar(v);
+        },
+      ),
     );
   }
 }

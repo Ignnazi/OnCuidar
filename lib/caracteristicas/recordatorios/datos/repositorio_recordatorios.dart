@@ -42,6 +42,7 @@ class RepositorioRecordatorios {
     await bd.verificarEscrituraDisponible();
     final datos = <String, dynamic>{
       'pacienteId': r.pacienteId,
+      'tipo': r.tipo,
       'activo': r.activo,
       'creadoEn': r.creadoEn.toUtc().toIso8601String(),
       'versionEncriptacion': 3,
@@ -120,7 +121,8 @@ class RepositorioRecordatorios {
         idPaciente,
         idRecordatorio,
       );
-      if (tipo != null) sensibles['tipo'] = tipo;
+      final tipoAnterior = sensibles.remove('tipo');
+      if (tipo == null && tipoAnterior is String) datos['tipo'] = tipoAnterior;
       if (fechaHora != null) {
         sensibles['fechaHora'] = fechaHora.toIso8601String();
       }
@@ -142,6 +144,7 @@ class RepositorioRecordatorios {
         await bd.cifrado.cifrar(bd.uid, jsonEncode(sensibles)),
       );
     }
+    if (tipo != null) datos['tipo'] = tipo;
     if (activo != null) datos['activo'] = activo;
     if (datos.isEmpty) return;
     datos['pacienteId'] = idPaciente;
@@ -172,7 +175,10 @@ class RepositorioRecordatorios {
     return Recordatorio(
       id: id,
       pacienteId: (datos['pacienteId'] as String?) ?? '',
-      tipo: (sensibles['tipo'] as String?) ?? 'otro',
+      tipo:
+          (datos['tipo'] as String?) ??
+          (sensibles['tipo'] as String?) ??
+          'otro',
       titulo: (await bd.descifrarCampo(datos, 'titulo_cifrado')) ?? '',
       descripcion: await bd.descifrarCampo(datos, 'descripcion_cifrada'),
       fechaHora: bd.fechaTolerante(sensibles['fechaHora']),
@@ -193,7 +199,6 @@ class RepositorioRecordatorios {
     return bd.cifrado.cifrar(
       bd.uid,
       jsonEncode(<String, dynamic>{
-        'tipo': r.tipo,
         'fechaHora': r.fechaHora.toIso8601String(),
         'diasRepeticion': r.diasRepeticion,
         if (r.recurrencia != null) 'recurrencia': r.recurrencia,

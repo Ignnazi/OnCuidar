@@ -1,3 +1,4 @@
+import 'package:oncuidar/caracteristicas/perfil/dominio/parentesco.dart';
 import 'package:oncuidar/nucleo/datos/base_datos_segura.dart';
 import 'package:oncuidar/nucleo/datos/rutas_api.dart';
 import 'package:oncuidar/nucleo/sesion/servicio_sesion.dart';
@@ -10,6 +11,22 @@ class RepositorioCuidador {
 
   ServicioSesion get _sesion =>
       bd.sesion ?? (throw StateError('No user authenticated'));
+
+  Future<void> _ponerParentesco(
+    Map<String, dynamic> cuerpo,
+    String? texto,
+  ) async {
+    final (:codigo, :detalle) = codificarOpcion(
+      Parentesco.values,
+      normalizarParentesco(texto),
+    );
+    cuerpo['parentesco'] = codigo;
+    await bd.reemplazarPorCifrado(
+      cuerpo,
+      plano: detalle,
+      cifrado: 'relacion_cifrada',
+    );
+  }
 
   Future<void> crearCuidador(Map<String, dynamic> datos) async {
     final cuerpo = <String, dynamic>{};
@@ -31,11 +48,7 @@ class RepositorioCuidador {
       plano: datos['telefono'] as String?,
       cifrado: 'telefono_cifrado',
     );
-    await bd.reemplazarPorCifrado(
-      cuerpo,
-      plano: datos['relacion'] as String?,
-      cifrado: 'relacion_cifrada',
-    );
+    await _ponerParentesco(cuerpo, datos['relacion'] as String?);
     await bd.reemplazarPorCifrado(
       cuerpo,
       plano: datos['direccion'] as String?,
@@ -78,7 +91,11 @@ class RepositorioCuidador {
       'correo': datos['correo'] as String?,
       'nombre': await bd.descifrarCampo(datos, 'nombre_cifrado'),
       'telefono': await bd.descifrarCampo(datos, 'telefono_cifrado'),
-      'relacion': await bd.descifrarCampo(datos, 'relacion_cifrada'),
+      'relacion': textoDeOpcion(
+        Parentesco.values,
+        datos['parentesco'] as String?,
+        await bd.descifrarCampo(datos, 'relacion_cifrada'),
+      ),
       'direccion': await bd.descifrarCampo(datos, 'direccion_cifrada'),
       'correoRespaldo': await bd.descifrarCampo(
         datos,
@@ -112,13 +129,7 @@ class RepositorioCuidador {
         cifrado: 'telefono_cifrado',
       );
     }
-    if (relacion != null) {
-      await bd.reemplazarPorCifrado(
-        cuerpo,
-        plano: relacion,
-        cifrado: 'relacion_cifrada',
-      );
-    }
+    if (relacion != null) await _ponerParentesco(cuerpo, relacion);
     if (direccion != null) {
       await bd.reemplazarPorCifrado(
         cuerpo,

@@ -30,7 +30,9 @@ Future<void> elegir(WidgetTester tester, String etiqueta, String opcion) async {
     of: find
         .ancestor(of: find.text(etiqueta), matching: find.byType(Column))
         .first,
-    matching: find.byType(DropdownButtonFormField<String>),
+    matching: find.byWidgetPredicate(
+      (w) => w is DropdownButtonFormField<String> || w is DropdownMenu<String>,
+    ),
   );
   await tester.scrollUntilVisible(
     desplegable,
