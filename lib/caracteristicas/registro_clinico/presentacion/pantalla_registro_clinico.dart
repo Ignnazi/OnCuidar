@@ -277,11 +277,21 @@ class _RegistroClinicoScreenState extends ConsumerState<RegistroClinicoScreen> {
       );
       return;
     }
+    _sincronizarOtroProblema();
+    if (_signosActuales() == null &&
+        _sintomas.isEmpty &&
+        _observacionesController.text.trim().isEmpty) {
+      _mostrarSnack(
+        'Ingresa al menos un signo vital, un síntoma o una observación.',
+        tono: TonoAviso.alerta,
+        icono: Icons.error_outline,
+      );
+      return;
+    }
     final esEdicion = _registroEdicion != null;
     final registros =
         ref.read(registrosClinicosProvider).value ?? const <RegistroClinico>[];
     final tope = paciente.maximoRegistrosDia;
-    _sincronizarOtroProblema();
     final alerta = _evaluarAlerta();
     final ahora = DateTime.now();
     final registro = RegistroClinico(
